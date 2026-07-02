@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        <h4>Provide Key for Message #{{ meta.message_id }}</h4>
+      </div>
+      <div class="card-body">
+        <p><strong>Receiver:</strong> @{{ meta.receiver_username }}</p>
+        <p class="text-muted">Token: {{ request.args.get('token', '') or '' }}</p>
+        <hr>
+        <div class="alert alert-info">
+          You must be logged in as <strong>@{{ meta.sender_username }}</strong> to submit the key.
+        </div>
+        <form method="POST">
+          <div class="mb-3">
+            <label for="provided_key_b64" class="form-label">Paste Key (base64)</label>
+            <textarea id="provided_key_b64" name="provided_key_b64" rows="3" class="form-control" placeholder="e.g., AAAABQ...==" required></textarea>
+          </div>
+          <button class="btn btn-primary w-100" type="submit">Save Key for Receiver</button>
+        </form>
+        <p class="mt-2 small text-muted">
+          Tip: This is the <em>base64</em> key you received after a successful QKD exchange (emailed to you).
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

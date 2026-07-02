@@ -1,0 +1,42 @@
+<!-- templates/send_message.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Send Encrypted Message</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="receiver_username" class="form-label">Receiver Username</label>
+                        <input type="text" class="form-control" id="receiver_username" name="receiver_username" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="key_id" class="form-label">Encryption Key</label>
+                        <select name="qkd_session_id" required>
+    <option value="">Select QKD Session</option>
+    {% for session in qkd_sessions %}
+    <option value="{{ session.id }}">
+        Session with {{ session.partner_name }} ({{ session.key_length }} bits)
+    </option>
+    {% endfor %}
+</select>
+                        <div class="form-text">Select a shared key that you and the receiver both possess.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message</label>
+                        <textarea class="form-control" id="message" name="message" rows="4" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100">Encrypt and Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

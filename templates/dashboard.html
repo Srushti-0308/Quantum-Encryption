@@ -1,0 +1,246 @@
+<!-- templates/dashboard.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>Quantum Key Distribution Dashboard</h2>
+        
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-body">
+    <a href="{{ url_for('qkd_exchange') }}" class="btn btn-primary mb-2 w-100">Perform QKD Exchange</a>
+    <a href="{{ url_for('send_message') }}" class="btn btn-success mb-2 w-100">Send Encrypted Message</a>
+    <a href="{{ url_for('send_file') }}" class="btn btn-info mb-2 w-100">Send Encrypted File</a>
+</div>
+                </div>
+            </div>
+            
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Your Encryption Keys</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if keys %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Key Name</th>
+                                            <th>Length</th>
+                                            <th>Created</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for key in keys %}
+                                        <tr>
+                                            <td>{{ key.key_name }}</td>
+                                            <td>{{ key.key_length }} bits</td>
+                                            <td>{{ key.created_at[:16] }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p>No keys generated yet. <a href="{{ url_for('qkd_exchange') }}">Perform a QKD exchange</a> to generate keys.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Received Messages</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if messages %}
+                            <div class="list-group">
+                                {% for message in messages %}
+                                <a href="{{ url_for('decrypt_message', message_id=message.id) }}" 
+                                   class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">From: {{ message.sender_name }}</h6>
+                                        <small>{{ message.created_at[:16] }}</small>
+                                    </div>
+                                    <p class="mb-1">Encrypted message (click to decrypt)</p>
+                                </a>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p>No messages received.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+           
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>QKD Sessions</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if qkd_sessions %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Partner</th>
+                                            <th>Error Rate</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for session in qkd_sessions %}
+                                        <tr>
+                                            <td>{{ session.partner_name }}</td>
+                                            <td>{{ "%.2f"|format(session.error_rate * 100) }}%</td>
+                                            <td>
+                                                <span class="badge bg-{{ 'success' if session.status == 'completed' else 'danger' }}">
+                                                    {{ session.status }}
+                                                </span>
+                                            </td>
+                                            <td>{{ session.created_at[:16] }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p>No QKD sessions yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div>
+                
+                 {% if key_requests_to_you is defined %}
+                <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                         <h5 class="mb-0">Key Requests To You</h5>
+                    </div>
+                <div class="card-body p-0">
+                 <div class="table-responsive">
+                        <table class="table table-striped mb-0">
+                         <thead>
+                            <tr>
+                             <th>Message #</th>
+                                 <th>Receiver</th>
+                                 <th>Status</th>
+                         <th style="width: 160px;">Action</th>
+                         </tr>
+                         </thead>
+                         <tbody>
+                            {% for r in key_requests_to_you %}
+                            <tr>
+                                <td>#{{ r['message_id'] }}</td>
+                                <td>@{{ r['receiver_username'] }}</td>
+                                <td><span class="badge bg-secondary">{{ r['status'] }}</span></td>
+                                <td>
+                                    <a class="btn btn-sm btn-primary"
+                                        href="{{ url_for('provide_key') }}?token={{ r['request_token'] }}">
+                                                                                    Provide Key
+                                                </a>
+                                </td>
+                            </tr>
+                        {% else %}
+                         <tr>
+                            <td colspan="4" class="text-muted p-3">
+                                 No key requests for you right now.
+                                 </td>
+                        </tr>
+                         {% endfor %}
+                        </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if file_key_requests_to_you is defined %}
+<div class="col-md-6">
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">File Key Requests To You</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>Receiver</th>
+                            <th>Status</th>
+                            <th style="width: 160px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in file_key_requests_to_you %}
+                        <tr>
+                            <td>{{ r['filename'] }}</td>
+                            <td>@{{ r['receiver_username'] }}</td>
+                            <td><span class="badge bg-secondary">{{ r['status'] }}</span></td>
+                            <td>
+                                <a class="btn btn-sm btn-primary"
+                                   href="{{ url_for('provide_file_key') }}?token={{ r['request_token'] }}">
+                                    Provide Key
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-muted p-3">
+                                No file key requests for you right now.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+        <!-- Received Files Section -->
+<div class="col-md-6">
+    <div class="card">
+        <div class="card-header">
+            <h5>Received Files</h5>
+        </div>
+        <div class="card-body">
+            {% if file_messages %}
+                <div class="list-group">
+                    {% for file_msg in file_messages %}
+                    <a href="{{ url_for('decrypt_file', file_id=file_msg.id) }}" 
+                       class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ file_msg.filename }}</h6>
+                            <small>{{ file_msg.created_at[:16] }}</small>
+                        </div>
+                        <p class="mb-1">From: {{ file_msg.sender_name }}</p>
+                        <small>Size: {{ "%.2f"|format(file_msg.file_size / 1024) }} KB</small>
+                    </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>No files received.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}

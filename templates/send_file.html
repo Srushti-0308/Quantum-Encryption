@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Send Encrypted File</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="receiver_username" class="form-label">Receiver Username</label>
+                        <input type="text" class="form-control" id="receiver_username" name="receiver_username" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="qkd_session_id" class="form-label">Encryption Key</label>
+                        <select name="qkd_session_id" class="form-select" required>
+                            <option value="">Select QKD Session</option>
+                            {% for session in qkd_sessions %}
+                            <option value="{{ session.id }}">
+                                Session with {{ session.partner_name }} ({{ session.key_length }} bits)
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Select a shared key that you and the receiver both possess.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="file" class="form-label">File to Upload</label>
+                        <input type="file" class="form-control" id="file" name="file" required>
+                        <div class="form-text">Maximum file size depends on your server configuration.</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100">Encrypt and Send File</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

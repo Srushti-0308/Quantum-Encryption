@@ -1,0 +1,38 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Local environment and secrets
+.env
+.env.*
+
+# Database files
+*.db
+*.sqlite3
+qkd.db
+
+# Model and training artifacts
+models/*.clf
+models/*.pkl
+models/*.h5
+models/*.joblib
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# IDE/editor settings
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

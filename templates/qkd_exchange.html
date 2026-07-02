@@ -1,0 +1,47 @@
+<!-- templates/qkd_exchange.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Quantum Key Distribution (BB84 Protocol)</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6>How BB84 QKD Works:</h6>
+                    <ol>
+                        <li>Alice generates random bits and encodes them in quantum states using random bases</li>
+                        <li>Bob measures the quantum states using random bases</li>
+                        <li>Alice and Bob compare bases and keep only matching measurements</li>
+                        <li>They check for eavesdropping by comparing a subset of bits</li>
+                        <li>If no eavesdropping detected, they use the remaining bits as secure key</li>
+                    </ol>
+                </div>
+
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="partner_username" class="form-label">Partner Username</label>
+                        <input type="text" class="form-control" id="partner_username" name="partner_username" required>
+                        <div class="form-text">Enter the username of the person you want to establish a secure key with.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="key_length" class="form-label">Key Length</label>
+                        <select class="form-select" id="key_length" name="key_length">
+                            <option value="128">128 bits</option>
+                            <option value="256" selected>256 bits</option>
+                            <option value="512">512 bits</option>
+                        </select>
+                    </div>
+                    
+                    
+                    
+                    <button type="submit" class="btn btn-primary w-100">Perform QKD Exchange</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

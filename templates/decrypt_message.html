@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-10">
+    <div class="card">
+      <div class="card-header">
+        <h4>Decrypt Message #{{ message.id }}</h4>
+      </div>
+      <div class="card-body">
+        <p class="mb-1"><strong>From:</strong> {{ message.sender_name }}</p>
+        <p class="text-muted">Created: {{ message.created_at[:16] }}</p>
+        <hr>
+
+        {% if access %}
+          <p><strong>Access status:</strong>
+            <span class="badge bg-secondary text-uppercase">{{ access.status }}</span>
+            {% if access.attempts %}<span class="ms-2">Attempts: {{ access.attempts }}</span>{% endif %}
+          </p>
+        {% else %}
+          <div class="alert alert-warning">No access record yet. You can still request the key below.</div>
+        {% endif %}
+
+        {% if decrypted_text %}
+          <div class="alert alert-success">
+            <strong>Decrypted Preview:</strong>
+            <pre class="mb-0">{{ decrypted_text }}</pre>
+          </div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header"><strong>1) Request Key from Sender</strong></div>
+              <div class="card-body">
+                <p class="small text-muted">This will email the sender asking them to provide the key for this message.</p>
+                <form method="POST" action="{{ url_for('request_key', message_id=message.id) }}">
+                  <button class="btn btn-outline-primary w-100" type="submit">Request Key</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header"><strong>2) Enter Key & Face-Authenticate</strong></div>
+              <div class="card-body">
+                <p class="small text-muted">
+                  After the sender provides the key, paste the exact base64 key below. Your face will be verified.
+                </p>
+                <form method="POST" action="{{ url_for('unlock_message', message_id=message.id) }}">
+                  <div class="mb-3">
+                    <label for="entered_key_b64" class="form-label">Key (base64)</label>
+                    <textarea id="entered_key_b64" name="entered_key_b64" rows="3" class="form-control" required></textarea>
+                  </div>
+                  <button class="btn btn-success w-100" type="submit">Verify & Decrypt</button>
+                </form>
+                <p class="mt-2 small text-muted">Entering a wrong key three times will block your account.</p>
+              </div>
+            </div>
+          </div>
+        </div><!-- row -->
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

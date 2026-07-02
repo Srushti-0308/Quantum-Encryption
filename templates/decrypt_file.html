@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-10">
+    <div class="card">
+      <div class="card-header">
+        <h4>Decrypt File: {{ file_msg.filename }}</h4>
+      </div>
+      <div class="card-body">
+        <p class="mb-1"><strong>From:</strong> {{ file_msg.sender_name }}</p>
+        <p class="mb-1"><strong>Size:</strong> {{ "%.2f"|format(file_msg.file_size / 1024) }} KB</p>
+        <p class="mb-1"><strong>Type:</strong> {{ file_msg.mime_type }}</p>
+        <p class="text-muted">Created: {{ file_msg.created_at[:16] }}</p>
+        <hr>
+
+        {% if access %}
+          <p><strong>Access status:</strong>
+            <span class="badge bg-secondary text-uppercase">{{ access.status }}</span>
+            {% if access.attempts %}<span class="ms-2">Attempts: {{ access.attempts }}</span>{% endif %}
+          </p>
+        {% else %}
+          <div class="alert alert-warning">No access record yet. You can still request the key below.</div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header"><strong>1) Request Key from Sender</strong></div>
+              <div class="card-body">
+                <p class="small text-muted">This will email the sender asking them to provide the key for this file.</p>
+                <form method="POST" action="{{ url_for('request_file_key', file_id=file_msg.id) }}">
+                  <button class="btn btn-outline-primary w-100" type="submit">Request Key</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card h-100">
+              <div class="card-header"><strong>2) Enter Key & Face-Authenticate</strong></div>
+              <div class="card-body">
+                <p class="small text-muted">
+                  After the sender provides the key, paste the exact base64 key below. Your face will be verified.
+                </p>
+                <form method="POST" action="{{ url_for('unlock_file', file_id=file_msg.id) }}">
+                  <div class="mb-3">
+                    <label for="entered_key_b64" class="form-label">Key (base64)</label>
+                    <textarea id="entered_key_b64" name="entered_key_b64" rows="3" class="form-control" required></textarea>
+                  </div>
+                  <button class="btn btn-success w-100" type="submit">Verify & Download File</button>
+                </form>
+                <p class="mt-2 small text-muted">Entering a wrong key three times will block your account.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

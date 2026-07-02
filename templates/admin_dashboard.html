@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+
+<div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Blocked Users</h5>
+                    </div>
+                    <div class="card-body">
+<table>
+  <tr><th>Username</th><th>Email</th><th>Failed Attempts</th><th>Last Updated</th><th>Action</th></tr>
+  {% for u in blocked %}
+    <tr>
+      <td>{{ u[0] }}</td>
+      <td>{{ u[1] }}</td>
+      <td>{{ u[2] }}</td>
+      <td>{{ u[3] }}</td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('admin_unblock') }}">
+          <input type="hidden" name="username" value="{{ u[0] }}">
+          <button class="btn" type="submit">Activate (Unblock)</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No blocked users 🎉</td></tr>
+  {% endfor %}
+</table>
+</div>
+</div>
+</div>
+
+
+{% endblock %}
