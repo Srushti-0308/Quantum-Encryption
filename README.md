@@ -131,11 +131,11 @@ Some enhancements that could be added in the future include:
 
 **Srushti Sajjan**
 
-Final-year Computer Science Engineering (Data Science) Graduate with an interest in cybersecurity, machine learning, and full-stack Python development.
+Computer Science Engineering graduate who enjoys building secure software applications using Python, Flask, and modern encryption techniques. This project reflects my interest in cybersecurity, authentication systems, and practical software development.
 
 GitHub: https://github.com/Srushti-0308
 
-LinkedIn: *(Add your LinkedIn profile link here.)*
+LinkedIn: *(www.linkedin.com/in/srushti-sajjan-005172380)*
 
 ---
 
